@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub Nutrition Facts</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://hc-cdn.hel1.your-objectstorage.com/s/v3/a69506c856fb381b34d4802cd78dea990244de00_image.png"
+    />
+    <link
+      rel="shortcut icon"
+      href="https://hc-cdn.hel1.your-objectstorage.com/s/v3/a69506c856fb381b34d4802cd78dea990244de00_image.png"
+    />
+    <style>
+      :root {
+        --label-width: 360px;
+        --black: #000;
+        --light-gray: #f6f6f6;
+      }
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #fff;
+        display: flex;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        color: var(--black);
+        overflow: hidden;
+      }
+      .app {
+        max-width: 960px;
+        width: 100%;
+        display: flex;
+        gap: 28px;
+        align-items: flex-start;
+      }
+
+      .controls {
+        flex: 1 1 320px;
+        min-width: 240px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+      }
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+      input[type="text"] {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      button {
+        padding: 8px 12px;
+        border-radius: 4px;
+        border: 1px solid #222;
+        background: #222;
+        color: #fff;
+        cursor: pointer;
+      }
+      button[disabled] {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .label-wrap {
+        width: var(--label-width);
+        border: 8px solid var(--black);
+        padding: 10px 12px 14px 12px;
+        background: linear-gradient(#fff, #fff);
+      }
+      .nf-title {
+        font-weight: 900;
+        font-size: 28px;
+        letter-spacing: 1px;
+        margin: 0 0 4px 0;
+      }
+      .small {
+        font-size: 12px;
+      }
+      .muted {
+        color: #111;
+      }
+
+      .thick-line {
+        border-top: 6px solid var(--black);
+        margin: 6px 0;
+      }
+      .thin-line {
+        border-top: 1px solid var(--black);
+        margin: 6px 0;
+      }
+
+      .serving {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 6px;
+      }
+      .serving .left {
+        font-size: 12px;
+      }
+      .serving .right {
+        font-weight: 700;
+      }
+
+      .amount-per-serving {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .amount-per-serving .label {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .nutrients {
+        margin-top: 6px;
+      }
+      .nutrient {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--black);
+      }
+      .nutrient strong {
+        font-weight: 700;
+      }
+      .percent {
+        font-weight: 700;
+      }
+
+      .big {
+        font-size: 20px;
+      }
+
+      .footnote {
+        font-size: 11px;
+        margin-top: 8px;
+        color: #111;
+      }
+
+      input:focus,
+      button:focus {
+        outline: 3px solid #8ab4ff;
+        outline-offset: 2px;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+        .app {
+          box-shadow: none;
+        }
+        .controls {
+          display: none;
+        }
+        .label-wrap {
+          border: 8px solid #000;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          flex-direction: column;
+          align-items: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app" aria-labelledby="page-title">
+      <section class="controls" aria-label="controls">
+        <h1 id="page-title">GitHub Nutrition Facts</h1>
+        <p class="muted">
+          Enter a GitHub username and generate a label that shows profile stats.
+        </p>
+
+        <div style="margin-top: 12px">
+          <label for="username">GitHub username</label>
+          <div class="input-row">
+            <input
+              id="username"
+              type="text"
+              placeholder="Enter GitHub username"
+              aria-label="GitHub username"
+            />
+            <button id="fetchBtn">Fetch</button>
+            <button
+              id="downloadBtn"
+              disabled
+              style="
+                margin-left: 6px;
+                background: #fff;
+                color: #222;
+                border: 1px solid #ccc;
+              "
+            >
+              Download PNG
+            </button>
+          </div>
+          <div style="margin-top: 8px; color: #666; font-size: 13px">
+            This uses the Public GitHub API. After a while, you may hit
+            rate-limits.
+          </div>
+          <div style="margin-top: 8px; font-size: 13px">
+            <label style="font-weight: 600"
+              ><input id="useTokenCheckbox" type="checkbox" /> Use personal
+              access token</label
+            >
+            <div id="tokenRow" style="margin-top: 6px; display: none">
+              <input
+                id="tokenInput"
+                type="password"
+                placeholder="Paste token (not stored anywhere)"
+                style="
+                  width: 100%;
+                  padding: 6px;
+                  border: 1px solid #ccc;
+                  border-radius: 4px;
+                "
+              />
+            </div>
+            <div
+              id="credit"
+              style="margin-top: 8px; color: #444; font-size: 13px"
+            >
+              Made with <span aria-hidden="true">❤️</span> by
+              <strong>pizzalover125</strong>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="status"
+          style="margin-top: 14px; color: #b00; font-weight: 700"
+          role="status"
+          aria-live="polite"
+        ></div>
+      </section>
+
+      <aside
+        class="label-wrap"
+        id="label"
+        aria-label="Nutrition facts for GitHub user"
+      >
+        <div>
+          <div class="nf-title">GitHub Facts</div>
+          <div class="small muted">Per GitHub profile</div>
+        </div>
+
+        <div class="thick-line" aria-hidden="true"></div>
+
+        <div class="serving">
+          <div class="left small">Profile</div>
+          <div class="right small" id="label-username">—</div>
+        </div>
+
+        <div class="serving">
+          <div class="left small">Name</div>
+          <div class="right small" id="label-name">—</div>
+        </div>
+
+        <div class="thin-line" aria-hidden="true"></div>
+
+        <div style="margin-top: 6px; font-weight: 700">Amount Per Serving</div>
+
+        <div class="amount-per-serving" style="margin-top: 6px">
+          <div class="label">Statistic</div>
+          <div
+            style="
+              display: flex;
+              gap: 18px;
+              min-width: 140px;
+              justify-content: flex-end;
+            "
+          >
+            <div style="text-align: right; min-width: 70px">Count</div>
+          </div>
+        </div>
+
+        <div class="thin-line" aria-hidden="true"></div>
+
+        <div class="nutrients" id="nutrients">
+          <div class="nutrient">
+            <div><strong>Followers</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="val-followers">—</div>
+            </div>
+          </div>
+
+          <div class="nutrient">
+            <div><strong>Following</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="val-following">—</div>
+            </div>
+          </div>
+
+          <div class="nutrient">
+            <div><strong>Repositories</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="val-repos">—</div>
+            </div>
+          </div>
+
+          <div class="nutrient">
+            <div><strong>Stars earned</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="val-stars">—</div>
+            </div>
+          </div>
+
+          <div class="nutrient">
+            <div><strong>Repo forks</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="val-forks">—</div>
+            </div>
+          </div>
+
+          <div class="nutrient">
+            <div><strong>PRs merged</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="val-prs">—</div>
+            </div>
+          </div>
+
+          <div class="nutrient">
+            <div><strong>Issues resolved</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="val-issues">—</div>
+            </div>
+          </div>
+
+          <div class="nutrient">
+            <div><strong>Top languages</strong></div>
+            <div
+              style="
+                display: flex;
+                gap: 18px;
+                min-width: 140px;
+                justify-content: flex-end;
+              "
+            >
+              <div id="topLanguages">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="thick-line" aria-hidden="true"></div>
+
+        <div
+          class="footnote"
+          style="text-align: center; font-size: 12px; margin-top: 8px"
+        ></div>
+      </aside>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+      (function () {
+        function getAuthHeaders() {
+          const headers = {};
+          try {
+            const chk = document.getElementById("useTokenCheckbox");
+            const ti = document.getElementById("tokenInput");
+            if (chk && chk.checked && ti) {
+              const t = ti.value.trim();
+              if (t) headers["Authorization"] = `token ${t}`;
+            }
+          } catch (e) {}
+          return headers;
+        }
+
+        const usernameInput = document.getElementById("username");
+        const fetchBtn = document.getElementById("fetchBtn");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const status = document.getElementById("status");
+
+        const el = {
+          username: document.getElementById("label-username"),
+          name: document.getElementById("label-name"),
+          followers: document.getElementById("val-followers"),
+          following: document.getElementById("val-following"),
+          repos: document.getElementById("val-repos"),
+          stars: document.getElementById("val-stars"),
+          forks: document.getElementById("val-forks"),
+        };
+
+        function format(num) {
+          if (num === undefined || num === null) return "—";
+          return num.toLocaleString();
+        }
+
+        function setFieldValue(
+          id,
+          value,
+          { isNumber = false, forceShow = false } = {}
+        ) {
+          const elNode = document.getElementById(id);
+          if (!elNode) return;
+          const row =
+            elNode.closest(".nutrient") ||
+            elNode.closest(".serving") ||
+            elNode.parentElement;
+          let show = true;
+          if (isNumber) {
+            show =
+              (value !== null && value !== undefined && value !== 0) ||
+              forceShow;
+          } else {
+            show = !!value || forceShow;
+          }
+          if (show) {
+            elNode.textContent =
+              isNumber && value !== null && value !== undefined
+                ? format(value)
+                : String(value);
+            if (row) row.style.display = "";
+          } else {
+            elNode.textContent = "";
+            if (row) row.style.display = "none";
+          }
+        }
+
+        async function fetchUser(username) {
+          const u = `https://api.github.com/users/${encodeURIComponent(
+            username
+          )}`;
+          const res = await fetch(u, { headers: getAuthHeaders() });
+          if (!res.ok)
+            throw new Error((await res.json()).message || res.statusText);
+          return await res.json();
+        }
+
+        async function fetchAllRepos(username, per_page = 100) {
+          let page = 1;
+          const all = [];
+          while (true) {
+            const url = `https://api.github.com/users/${encodeURIComponent(
+              username
+            )}/repos?per_page=${per_page}&page=${page}`;
+            const r = await fetch(url, { headers: getAuthHeaders() });
+            if (!r.ok)
+              throw new Error((await r.json()).message || r.statusText);
+            const items = await r.json();
+            if (!Array.isArray(items) || items.length === 0) break;
+            all.push(...items);
+            if (items.length < per_page) break;
+            page++;
+            if (page > 50) break;
+          }
+          return all;
+        }
+
+        async function fetchUserEvents(username, per_page = 100) {
+          let page = 1;
+          const all = [];
+          while (true) {
+            const url = `https://api.github.com/users/${encodeURIComponent(
+              username
+            )}/events/public?per_page=${per_page}&page=${page}`;
+            const r = await fetch(url, { headers: getAuthHeaders() });
+            if (!r.ok)
+              throw new Error((await r.json()).message || r.statusText);
+            const items = await r.json();
+            if (!Array.isArray(items) || items.length === 0) break;
+            all.push(...items);
+            if (items.length < per_page) break;
+            page++;
+            if (page > 5) break;
+          }
+          return all;
+        }
+
+        async function generate(username) {
+          try {
+            status.textContent = "";
+            fetchBtn.disabled = true;
+            fetchBtn.textContent = "Fetching...";
+
+            const user = await fetchUser(username);
+
+            setFieldValue("label-username", "@" + (user.login || username), {
+              isNumber: false,
+              forceShow: true,
+            });
+            setFieldValue("label-name", user.name || "", { isNumber: false });
+            setFieldValue("val-followers", user.followers, { isNumber: true });
+            setFieldValue("val-following", user.following, { isNumber: true });
+            setFieldValue("val-repos", user.public_repos, { isNumber: true });
+
+            let totalStars = 0;
+            let totalForks = 0;
+            const repos =
+              user.public_repos > 0 ? await fetchAllRepos(username) : [];
+            if (Array.isArray(repos) && repos.length > 0) {
+              totalStars = repos.reduce(
+                (s, r) => s + (r.stargazers_count || 0),
+                0
+              );
+              totalForks = repos.reduce((s, r) => s + (r.forks_count || 0), 0);
+            }
+            setFieldValue("val-stars", totalStars, { isNumber: true });
+            setFieldValue("val-forks", totalForks, { isNumber: true });
+
+            let prsMerged = 0;
+            let issuesResolved = 0;
+            try {
+              const events = await fetchUserEvents(username);
+              if (Array.isArray(events) && events.length) {
+                for (const ev of events) {
+                  try {
+                    if (
+                      ev &&
+                      ev.type === "PullRequestEvent" &&
+                      ev.payload &&
+                      ev.payload.action === "closed" &&
+                      ev.payload.pull_request &&
+                      ev.payload.pull_request.merged
+                    ) {
+                      prsMerged++;
+                    }
+                    if (
+                      ev &&
+                      ev.type === "IssuesEvent" &&
+                      ev.payload &&
+                      ev.payload.action === "closed"
+                    ) {
+                      issuesResolved++;
+                    }
+                  } catch (e) {}
+                }
+              }
+            } catch (e) {
+              console.error("events fetch failed", e);
+            }
+
+            setFieldValue("val-prs", prsMerged, { isNumber: true });
+            setFieldValue("val-issues", issuesResolved, { isNumber: true });
+
+            const MAX_REPOS = 30;
+            const repoSlice = Array.isArray(repos)
+              ? repos.slice(0, MAX_REPOS)
+              : [];
+            const langCount = repoSlice.reduce((acc, r) => {
+              if (!r || !r.language) return acc;
+              acc[r.language] = (acc[r.language] || 0) + 1;
+              return acc;
+            }, {});
+            const topLanguagesEl = document.getElementById("topLanguages");
+            const sortedLanguages = Object.entries(langCount)
+              .sort(([, a], [, b]) => b - a)
+              .map(([lang]) => lang);
+            const topThree = sortedLanguages.slice(0, 3);
+            if (topThree.length === 0) {
+              if (topLanguagesEl)
+                setFieldValue("topLanguages", "", { isNumber: false });
+            } else {
+              if (topLanguagesEl)
+                setFieldValue("topLanguages", topThree.join(", "), {
+                  isNumber: false,
+                });
+            }
+
+            status.textContent = "";
+            try {
+              if (downloadBtn) downloadBtn.disabled = false;
+            } catch (e) {}
+          } catch (err) {
+            console.error("generate error", err);
+            status.textContent = "";
+            setFieldValue("label-username", "", { isNumber: false });
+            setFieldValue("label-name", "", { isNumber: false });
+            setFieldValue("val-followers", null, { isNumber: true });
+            setFieldValue("val-following", null, { isNumber: true });
+            setFieldValue("val-repos", null, { isNumber: true });
+            setFieldValue("val-stars", null, { isNumber: true });
+            setFieldValue("val-forks", null, { isNumber: true });
+            setFieldValue("topLanguages", "", { isNumber: false });
+            try {
+              if (downloadBtn) downloadBtn.disabled = true;
+            } catch (e) {}
+          } finally {
+            fetchBtn.disabled = false;
+            fetchBtn.textContent = "Fetch";
+          }
+        }
+
+        if (downloadBtn) {
+          downloadBtn.addEventListener("click", async () => {
+            try {
+              const el = document.querySelector(".label-wrap");
+              if (!el) return;
+              const clone = el.cloneNode(true);
+              clone.style.position = "fixed";
+              clone.style.left = "50%";
+              clone.style.top = "50%";
+              clone.style.transform = "translate(-50%, -50%)";
+              clone.style.zIndex = "9999";
+              clone.style.background = "#ffffff";
+              clone.style.boxSizing = "border-box";
+              document.body.appendChild(clone);
+              const canvas = await html2canvas(clone, {
+                scale: 2,
+                backgroundColor: "#ffffff",
+                useCORS: true,
+              });
+              document.body.removeChild(clone);
+              const url = canvas.toDataURL("image/png");
+              const a = document.createElement("a");
+              const name =
+                usernameInput && usernameInput.value.trim()
+                  ? usernameInput.value.trim()
+                  : "github-facts";
+              a.download = `github-facts-${name}.png`;
+              a.href = url;
+              a.click();
+            } catch (e) {
+              console.error("Download failed", e);
+            }
+          });
+        }
+
+        fetchBtn.addEventListener("click", () => {
+          const username = usernameInput.value.trim();
+          if (!username) return;
+          generate(username);
+        });
+
+        const tokenCheckbox = document.getElementById("useTokenCheckbox");
+        const tokenRow = document.getElementById("tokenRow");
+        if (tokenCheckbox && tokenRow) {
+          tokenCheckbox.addEventListener("change", () => {
+            tokenRow.style.display = tokenCheckbox.checked ? "" : "none";
+          });
+        }
+
+        usernameInput.addEventListener("keyup", (e) => {
+          if (e.key === "Enter") fetchBtn.click();
+        });
+      })();
+    </script>
+  </body>
+</html>
